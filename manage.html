@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e3e9f0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="anima">
+<title>anima</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e3e9f0;
+  --bg-2:#d6dfe9;
+  --ink:#2f3d50;
+  --ink-2:#5f6f84;
+  --ink-3:#8d9aab;
+  --hair:rgba(47,61,80,.16);
+  --hair-2:rgba(47,61,80,.32);
+  --blue:#6f87a6;
+  --pink:#d98a96;
+  --card:#f3f6f9;
+  --serif:"Cormorant Garamond","Cormorant",Garamond,"Times New Roman",serif;
+  --sans:"Jost","Futura","Avenir Next",-apple-system,system-ui,sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg) linear-gradient(180deg,#e9eef4 0%,var(--bg) 45%,var(--bg-2) 100%) no-repeat fixed}
+html,body{height:100%;overflow:hidden;color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+.caps{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.24em;text-transform:uppercase}
+
+/* ---------- shell ---------- */
+/* #app repeats the page gradient so the elephant's white paper can multiply into it */
+#app{position:fixed;inset:0;background:linear-gradient(180deg,#e9eef4 0%,var(--bg) 45%,var(--bg-2) 100%);display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 28px;padding:calc(var(--sat) + 22px) 0 16px;border-bottom:1px solid var(--hair)}
+.mark{font-family:var(--serif);font-style:italic;font-weight:400;font-size:27px;letter-spacing:.01em;line-height:1}
+
+/* notifications switch */
+.switch{display:flex;align-items:center;gap:12px;color:var(--ink-2);padding:6px 0}
+.track{position:relative;width:34px;height:18px;border-radius:999px;border:1px solid var(--hair-2);transition:background .45s var(--ease),border-color .45s var(--ease)}
+.knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink-3);transition:transform .5s var(--ease),background .45s var(--ease)}
+.switch[aria-checked="true"]{color:var(--ink)}
+.switch[aria-checked="true"] .track{background:var(--ink);border-color:var(--ink)}
+.switch[aria-checked="true"] .knob{transform:translateX(16px);background:var(--bg)}
+.switch[aria-busy="true"]{opacity:.5;pointer-events:none}
+
+/* tabs: text with a sliding hairline */
+.tabs{flex:none;position:relative;display:grid;grid-template-columns:1fr 1fr;margin:0 28px;padding:18px 0 calc(var(--sab) + 18px);border-top:1px solid var(--hair)}
+.tabs button{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px 0;color:var(--ink-3);transition:color .5s var(--ease)}
+.tabs button i{font-family:var(--serif);font-style:italic;font-size:15px;letter-spacing:0;text-transform:none}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.rule{position:absolute;top:-1px;left:0;width:50%;height:1px;background:var(--ink);transition:transform .7s var(--ease)}
+.tabs[data-i="1"] .rule{transform:translateX(100%)}
+
+.stage{position:relative;flex:1;min-height:0}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s var(--ease)}
+.panel.on{opacity:1;pointer-events:auto;visibility:visible}
+.panel>*{transform:translateY(8px);transition:transform .9s var(--ease)}
+.panel.on>*{transform:none}
+
+/* ---------- thinking of you ---------- */
+#p-ping{align-items:center;justify-content:space-between;text-align:center;padding:clamp(22px,4.5vh,44px) 28px clamp(18px,3vh,30px);gap:12px}
+.top{display:flex;flex-direction:column;align-items:center;gap:14px}
+.date{color:var(--ink-2)}
+.big{font-family:var(--serif);font-weight:300;font-size:clamp(46px,13vw,62px);line-height:.95;letter-spacing:-.01em}
+.big em{font-style:italic;font-weight:300;color:var(--blue)}
+.orbwrap{position:relative;flex:none;width:min(66vw,270px,36vh);aspect-ratio:1;display:grid;place-items:center}
+.halo{position:absolute;inset:4%;border-radius:50%;border:1px solid var(--hair);animation:halo 6s var(--ease) infinite}
+.halo.two{inset:-3%;border-color:rgba(47,61,80,.08);animation-delay:-3s}
+@keyframes halo{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.03);opacity:.4}}
+.orb{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;transition:transform .7s var(--ease),filter .6s var(--ease)}
+/* the drawing sits straight on the page: white paper multiplied away, trunk fading out softly */
+.orb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;user-select:none;-webkit-user-drag:none;
+  -webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.orb:active{transform:scale(.97)}
+.orb[aria-disabled="true"]{filter:grayscale(.7) opacity(.55)}
+.ripple{position:absolute;inset:4%;border-radius:50%;border:1px solid var(--ink);pointer-events:none;animation:ripple 1.6s var(--ease) forwards}
+@keyframes ripple{from{transform:scale(1);opacity:.45}to{transform:scale(1.45);opacity:0}}
+.rise{position:absolute;left:53%;top:22%;width:14px;height:14px;margin-left:-7px;fill:var(--pink);pointer-events:none;animation:rise 1.8s var(--ease) forwards}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-80px) scale(1);opacity:0}}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.status{min-height:16px;color:var(--ink-2)}
+.fields{display:flex;flex-direction:column;width:min(100%,320px)}
+.fields input{width:100%;padding:12px 0 10px;background:none;border:0;border-bottom:1px solid var(--hair-2);border-radius:0;text-align:center;font-family:var(--serif);font-style:italic;font-size:19px;outline:none;transition:border-color .4s}
+.fields input::placeholder{color:var(--ink-3)}
+.fields input:focus{border-color:var(--ink)}
+
+/* ---------- songs ---------- */
+#p-notes{padding:0}
+.nhead{flex:none;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 28px;padding:30px 0 18px;border-bottom:1px solid var(--hair)}
+.nhead h1{font-family:var(--serif);font-weight:300;font-size:clamp(34px,10vw,44px);line-height:1;letter-spacing:-.01em}
+.nhead h1 em{font-style:italic;color:var(--blue)}
+.nhead p{margin-top:10px;color:var(--ink-2)}
+.add{flex:none;display:flex;align-items:center;gap:8px;padding:10px 0;color:var(--ink);border-bottom:1px solid var(--ink)}
+.add svg{width:10px;height:10px;stroke:currentColor;stroke-width:1.4;fill:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 28px 30px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 30px),transparent)}
+.scroll::-webkit-scrollbar{display:none}
+.note{display:grid;grid-template-columns:58px 1fr 38px;gap:0 16px;align-items:center;padding:20px 0;border-bottom:1px solid var(--hair);opacity:0;animation:fade 1s var(--ease) forwards;animation-delay:calc(var(--n,0)*80ms)}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cover{width:58px;height:58px;border-radius:2px;background:var(--card) center/cover no-repeat;box-shadow:0 12px 22px -14px rgba(47,61,80,.6)}
+.info{min-width:0}
+.title{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info small{display:block;margin-top:6px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{width:38px;height:38px;border-radius:50%;border:1px solid var(--hair-2);display:grid;place-items:center;color:var(--ink);transition:background .4s var(--ease),color .4s var(--ease),border-color .4s}
+.play svg{width:11px;height:11px;fill:currentColor}
+.play .x{display:none}
+.note.open .play{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.note.open .play .tri{display:none}
+.note.open .play .x{display:block}
+.note q{grid-column:2/4;display:block;quotes:none;margin-top:8px;font-family:var(--serif);font-style:italic;font-weight:400;font-size:15.5px;line-height:1.4;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.player{grid-column:1/-1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--ease)}
+.player>div{overflow:hidden}
+.note.open .player{grid-template-rows:1fr}
+.player iframe{display:block;width:100%;height:152px;margin-top:18px;border:0;border-radius:12px}
+.skel{height:58px;margin:20px 0 0;border-radius:2px;background:linear-gradient(100deg,rgba(255,255,255,.25) 20%,rgba(255,255,255,.6) 40%,rgba(255,255,255,.25) 60%);background-size:220% 100%;animation:sh 1.8s linear infinite}
+@keyframes sh{to{background-position:-120% 0}}
+.empty{padding:56px 8px;text-align:center;color:var(--ink-2);font-size:14px;line-height:1.7}
+.empty b{display:block;font-family:var(--serif);font-style:italic;font-weight:300;font-size:30px;color:var(--ink);margin-bottom:6px}
+.empty button{margin-top:18px;padding-bottom:4px;border-bottom:1px solid var(--ink);color:var(--ink)}
+
+/* ---------- sheet ---------- */
+dialog{border:0;background:none;color:inherit;margin:auto;width:min(calc(100% - 32px),460px);max-width:none;max-height:none;padding:0;overflow:visible;inset:0}
+dialog::backdrop{background:rgba(47,61,80,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .5s var(--ease),display .5s allow-discrete,overlay .5s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+.sheet{padding:34px 28px 26px;border-radius:4px;max-height:calc(100dvh - 40px);overflow-y:auto;background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(47,61,80,.5);
+  opacity:0;transform:translateY(14px);transition:transform .8s var(--ease),opacity .5s var(--ease)}
+dialog[open] .sheet{opacity:1;transform:none}
+@starting-style{dialog[open] .sheet{opacity:0;transform:translateY(14px)}}
+.sheet .caps{color:var(--ink-2)}
+.sheet h2{margin-top:10px;font-family:var(--serif);font-weight:300;font-size:34px;line-height:1;letter-spacing:-.01em}
+.sheet h2 em{font-style:italic;color:var(--blue)}
+.sheet textarea,.sheet input{width:100%;margin-top:18px;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--hair-2);border-radius:0;font-size:15px;outline:none;resize:none;transition:border-color .4s}
+.sheet textarea{min-height:76px;font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.3}
+.sheet textarea:focus,.sheet input:focus{border-color:var(--ink)}
+.sheet ::placeholder{color:var(--ink-3)}
+.meta{display:flex;justify-content:space-between;margin-top:10px;color:var(--ink-3)}
+.acts{display:flex;align-items:center;justify-content:flex-end;gap:26px;margin-top:30px}
+.ghost{color:var(--ink-2);padding:14px 0}
+.solid{padding:16px 30px;border-radius:2px;background:var(--ink);color:var(--card);transition:opacity .3s}
+.solid:disabled{opacity:.3}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;z-index:200;left:50%;top:calc(var(--sat) + 18px);transform:translate(-50%,-14px);padding:13px 20px;border-radius:2px;background:var(--ink);color:var(--card);opacity:0;pointer-events:none;transition:transform .7s var(--ease),opacity .5s;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .note{opacity:1}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="mark">anima</span>
+    <button class="switch" id="bell" role="switch" aria-checked="false" aria-label="Notifications">
+      <span class="caps" id="bellLbl">Notifications</span>
+      <span class="track"><span class="knob"></span></span>
+    </button>
+  </header>
+
+  <div class="stage">
+    <!-- THINKING OF YOU -->
+    <section class="panel on" id="p-ping" role="tabpanel" aria-labelledby="t0">
+      <div class="top">
+        <p class="date caps" id="date"></p>
+        <h1 class="big">thinking <em>of you</em></h1>
+      </div>
+      <div class="orbwrap" id="pad">
+        <span class="halo" aria-hidden="true"></span><span class="halo two" aria-hidden="true"></span>
+        <button class="orb" id="orb" aria-label="Send thinking of you"><img src="anima.jpg" alt=""></button>
+      </div>
+      <div class="bottom">
+        <p class="status caps" id="status" aria-live="polite">Tap to let them know</p>
+        <div class="fields">
+          <input id="who" maxlength="40" placeholder="your name" autocomplete="given-name" enterkeyhint="next" aria-label="Your name (optional)">
+          <input id="msg" maxlength="100" placeholder="a few words, if you like" autocomplete="off" enterkeyhint="done" aria-label="Message (optional)">
+        </div>
+      </div>
+    </section>
+
+    <!-- SONGS -->
+    <section class="panel" id="p-notes" role="tabpanel" aria-labelledby="t1">
+      <div class="nhead">
+        <div>
+          <h1>songs <em>for you</em></h1>
+          <p class="caps" id="count2">A shared playlist</p>
+        </div>
+        <button class="add caps" id="add"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0v10M0 5h10"/></svg>Add</button>
+      </div>
+      <div class="scroll" id="scroll"><div id="list"></div></div>
+    </section>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" data-i="0">
+    <span class="rule" aria-hidden="true"></span>
+    <button role="tab" id="t0" class="caps" aria-selected="true" aria-controls="p-ping"><i>i.</i>Thinking of you</button>
+    <button role="tab" id="t1" class="caps" aria-selected="false" aria-controls="p-notes"><i>ii.</i>Songs</button>
+  </nav>
+</div>
+
+<dialog id="sheet" aria-labelledby="sh">
+  <div class="sheet">
+    <p class="caps">New entry</p>
+    <h2 id="sh">a song <em>for you</em></h2>
+    <input id="link" type="url" inputmode="url" maxlength="300" placeholder="Spotify link" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <textarea id="body" maxlength="200" placeholder="why this one"></textarea>
+    <div class="meta caps"><span id="hint">Share → Copy link</span><span id="count">0 / 200</span></div>
+    <input id="nm" maxlength="40" placeholder="Your name" autocomplete="given-name">
+    <div class="acts">
+      <button class="ghost caps" id="cancel" type="button">Cancel</button>
+      <button class="solid caps" id="send" type="button" disabled>Add</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="caps" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(()=>{
+const G=window.GARDEN||{};
+const $=id=>document.getElementById(id);
+const H={apikey:G.key,Authorization:'Bearer '+G.key,'Content-Type':'application/json'};
+const COOLDOWN=30000;
+const IDLE='Tap to let them know';
+async function fn(body){
+  let r;
+  try{r=await fetch(G.url+'/functions/v1/anima-ping',{method:'POST',headers:H,body:JSON.stringify(body)})}
+  catch(_){throw Error('Can’t reach the anima-ping function')}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(j.error||j.message||('Server said '+r.status))}
+  return r;
+}
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}}};
+
+/* ---- date ---- */
+$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+
+/* ---- toast ---- */
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800)}
+
+/* ---- tabs ---- */
+const tabs=$('tabs'),btns=[$('t0'),$('t1')],panels=[$('p-ping'),$('p-notes')];
+function show(i){
+  tabs.dataset.i=i;
+  btns.forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+  panels.forEach((p,k)=>{p.classList.toggle('on',k===i);k===i?p.removeAttribute('inert'):p.setAttribute('inert','')});
+  if(i===1&&!loaded)loadNotes();
+  history.replaceState(null,'',i?'#songs':'#');
+}
+btns.forEach((b,i)=>b.onclick=()=>show(i));
+panels[1].setAttribute('inert','');
+
+/* ---- thinking of you ---- */
+const orb=$('orb'),status=$('status'),who=$('who'),pad=$('pad');
+who.value=ls.get('anima.name')||'';
+who.addEventListener('change',()=>ls.set('anima.name',who.value.trim()));
+let timer;
+function cooling(){
+  clearInterval(timer);
+  const tick=()=>{
+    const left=Math.ceil((+ls.get('anima.last')+COOLDOWN-Date.now())/1000);
+    if(left>0){orb.setAttribute('aria-disabled','true');status.textContent='Sent · again in '+left+'s'}
+    else{clearInterval(timer);orb.removeAttribute('aria-disabled');status.textContent=IDLE}
+  };
+  tick();timer=setInterval(tick,500);
+}
+if(+ls.get('anima.last')+COOLDOWN>Date.now())cooling();
+
+function flourish(){
+  const r=document.createElement('span');r.className='ripple';pad.appendChild(r);setTimeout(()=>r.remove(),1700);
+  const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 24 24');h.setAttribute('class','rise');
+  h.innerHTML='<path d="M12 21s-8-4.9-9.8-10C1 7.6 3.1 4.5 6.3 4.5c2 0 3.7 1.1 5.7 3.2 2-2.1 3.7-3.2 5.7-3.2 3.2 0 5.3 3.1 4.1 6.5C20 16.1 12 21 12 21z"/>';
+  pad.appendChild(h);setTimeout(()=>h.remove(),1900);
+}
+
+orb.onclick=async()=>{
+  if(orb.getAttribute('aria-disabled')==='true'){toast('Give it a moment');return}
+  if(!G.url){toast('Add your Supabase URL to config.js');return}
+  const name=who.value.trim();ls.set('anima.name',name);
+  flourish();
+  if(navigator.vibrate)navigator.vibrate(14);
+  status.textContent='Sending…';
+  try{
+    let from=null;try{const s=supported?await currentSub():null;from=s?s.endpoint:null}catch(_){}
+    const message=$('msg').value.trim();
+    await fn({action:'ping',name,from,message});
+    $('msg').value='';
+    ls.set('anima.last',Date.now());cooling();toast('Sent');
+  }catch(e){
+    status.textContent='Couldn’t send · try again';toast(e.message)
+  }
+};
+
+/* ---- songs ---- */
+let loaded=false;
+const list=$('list');
+const sp=u=>{const m=String(u||'').match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{22})/);return m?{t:m[1],id:m[2]}:null};
+const fmt=d=>{try{return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(_){return d}};
+const KIND={track:'Song',album:'Album',playlist:'Playlist',episode:'Episode',show:'Podcast',artist:'Artist'};
+/* title + cover art from Spotify's public oEmbed, so the list stays quiet until you press play */
+const metaCache={};
+function meta(p){const k=p.t+'/'+p.id;return metaCache[k]||(metaCache[k]=fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+k)).then(r=>r.ok?r.json():null).catch(()=>null))}
+function skeleton(){list.innerHTML='<div class="skel"></div><div class="skel" style="opacity:.7"></div><div class="skel" style="opacity:.4"></div>'}
+function empty(msg,retry){
+  list.innerHTML='';
+  const d=document.createElement('div');d.className='empty';
+  d.innerHTML='<b></b><span></span>';d.firstChild.textContent=msg[0];d.lastChild.textContent=msg[1];
+  if(retry){const r=document.createElement('button');r.className='caps';r.textContent=retry.label;r.onclick=retry.fn;d.append(document.createElement('br'),r)}
+  list.append(d);
+}
+async function loadNotes(){
+  if(!G.url){empty(['not connected','Add your Supabase URL and key to config.js.']);return}
+  skeleton();
+  try{
+    const r=await fetch(G.url+'/rest/v1/anima_songs?select=id,url,note,name,created_at&order=created_at.desc&limit=100',{headers:H});
+    if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(_){}throw Error(r.status+(m?' · '+m:''))}
+    const rows=(await r.json()).filter(n=>sp(n.url));loaded=true;
+    if(!rows.length){empty(['nothing here yet','The first song that reminds you of them.'],{label:'Add a song',fn:openSheet});return}
+    list.innerHTML='';
+    $('count2').textContent=rows.length+(rows.length===1?' song':' songs');
+    rows.forEach((n,i)=>{
+      const p=sp(n.url);
+      const c=document.createElement('article');c.className='note';c.style.setProperty('--n',Math.min(i,10));
+      const cover=document.createElement('div');cover.className='cover';
+      const info=document.createElement('div');info.className='info';
+      const t=document.createElement('div');t.className='title';t.textContent=KIND[p.t]||'Spotify';
+      const s=document.createElement('small');s.className='caps';s.textContent=fmt(n.created_at)+(n.name?'  ·  '+n.name:'');
+      info.append(t,s);
+      const play=document.createElement('button');play.className='play';play.setAttribute('aria-label','Play');play.setAttribute('aria-expanded','false');
+      play.innerHTML='<svg class="tri" viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg><svg class="x" viewBox="0 0 10 10"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg>';
+      const pl=document.createElement('div');pl.className='player';const inner=document.createElement('div');pl.append(inner);
+      play.onclick=()=>{
+        const open=!c.classList.contains('open');
+        list.querySelectorAll('.note.open').forEach(o=>{if(o!==c){o.classList.remove('open');o.querySelector('.play').setAttribute('aria-expanded','false');const fr=o.querySelector('iframe');setTimeout(()=>fr&&fr.remove(),700)}});
+        c.classList.toggle('open',open);play.setAttribute('aria-expanded',open);
+        if(open&&!inner.firstChild){const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/'+p.t+'/'+p.id+'?utm_source=generator&theme=0';
+          f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.title='Spotify player';inner.append(f)}
+        if(!open){const fr=inner.firstChild;setTimeout(()=>{if(!c.classList.contains('open')&&fr)fr.remove()},700)}
+      };
+      c.append(cover,info,play);
+      if(n.note){const q=document.createElement('q');q.textContent=n.note;c.append(q)}
+      c.append(pl);list.append(c);
+      meta(p).then(m=>{if(!m)return;if(m.title)t.textContent=m.title;if(m.thumbnail_url)cover.style.backgroundImage='url("'+m.thumbnail_url.replace(/"/g,'')+'")'});
+    });
+  }catch(e){empty(['couldn’t load','Error: '+(e.message||'offline')],{label:'Retry',fn:loadNotes})}
+}
+
+/* ---- sheet ---- */
+const sheet=$('sheet'),body=$('body'),send=$('send'),nm=$('nm'),link=$('link');
+function openSheet(){nm.value=ls.get('anima.name')||'';sheet.showModal();setTimeout(()=>link.focus(),250)}
+function closeSheet(){sheet.close()}
+$('add').onclick=openSheet;$('cancel').onclick=closeSheet;
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+body.addEventListener('input',()=>{$('count').textContent=body.value.length+' / 200'});
+link.addEventListener('input',()=>{const ok=!!sp(link.value.trim());send.disabled=!ok;$('hint').textContent=!link.value.trim()||ok?'Share → Copy link':'Not a Spotify link'});
+send.onclick=async()=>{
+  const p=sp(link.value.trim());if(!p)return;const text=body.value.trim();
+  if(!G.url){toast('Add your Supabase URL to config.js');return}
+  send.disabled=true;send.textContent='Adding…';
+  try{
+    const name=nm.value.trim();ls.set('anima.name',name);
+    const r=await fetch(G.url+'/rest/v1/anima_songs',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({url:'https://open.spotify.com/'+p.t+'/'+p.id,note:text||null,name:name||null})});
+    if(!r.ok)throw 0;
+    body.value='';link.value='';$('count').textContent='0 / 200';closeSheet();toast('Added');loadNotes();
+  }catch(_){toast('Couldn’t add it · try again');send.disabled=false}
+  send.textContent='Add';
+};
+
+/* ---- keyboard: left/right switch tabs when not typing ---- */
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||sheet.open)return;
+  if(e.key==='ArrowRight')show(1);if(e.key==='ArrowLeft')show(0);
+});
+
+/* ---- notifications: on/off switch ---- */
+const bell=$('bell');
+const supported='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64=s=>{const p='='.repeat((4-s.length%4)%4);return Uint8Array.from(atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function currentSub(){try{const reg=await navigator.serviceWorker.getRegistration('./');return reg?await reg.pushManager.getSubscription():null}catch(_){return null}}
+function setSwitch(on){bell.setAttribute('aria-checked',on);bell.title=on?'Notifications on':'Notifications off'}
+async function paintBell(){setSwitch(!!(supported&&Notification.permission==='granted'&&await currentSub()))}
+paintBell();
+
+async function turnOn(){
+  if(!G.vapid)throw Error('Add the VAPID public key to config.js');
+  if(!supported)throw Error('Add anima to your Home Screen first');
+  if(Notification.permission==='denied')throw Error('Notifications are blocked in settings');
+  if(await Notification.requestPermission()!=='granted')throw Error('Notifications weren’t allowed');
+  const reg=await navigator.serviceWorker.register('./service-worker.js');await navigator.serviceWorker.ready;
+  const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(G.vapid)});
+  await fn({action:'subscribe',subscription:sub.toJSON()});
+}
+async function turnOff(){
+  const sub=await currentSub();if(!sub)return;
+  const endpoint=sub.endpoint;
+  await sub.unsubscribe();
+  try{await fn({action:'unsubscribe',endpoint})}catch(_){/* the server drops dead devices on the next ping anyway */}
+}
+bell.onclick=async()=>{
+  const wasOn=bell.getAttribute('aria-checked')==='true';
+  setSwitch(!wasOn);bell.setAttribute('aria-busy','true');
+  try{
+    if(wasOn){await turnOff();toast('Notifications off')}
+    else{await turnOn();toast('Notifications on')}
+  }catch(e){toast(e.message)}
+  bell.removeAttribute('aria-busy');paintBell();
+};
+
+if(location.hash==='#songs'||location.hash==='#notes')show(1);
+})();
+</script>
+</body>
+</html>
