@@ -1,4 +1,3 @@
-
 # anima
 
 Twin of wish: dusty blue, elephant icon, and a songs tab (Spotify links) instead of notes.
