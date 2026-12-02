@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e3e9f0">
+<meta name="theme-color" content="#f4f1ee">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,8 +17,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e3e9f0;
-  --bg-2:#d6dfe9;
+  --bg:#eaeef4;
+  --bg-2:#d4e0ec;
+  /* warm ivory light at the top melting into soft powder blue */
+  --page:radial-gradient(130% 55% at 50% 0%,rgba(250,244,238,.95) 0%,rgba(250,244,238,0) 70%),radial-gradient(90% 45% at 50% 100%,rgba(196,214,234,.7) 0%,rgba(196,214,234,0) 75%),linear-gradient(180deg,#f2f1f1 0%,#e8edf3 45%,#d9e3ee 100%);
   --ink:#2f3d50;
   --ink-2:#5f6f84;
   --ink-3:#8d9aab;
@@ -34,7 +36,7 @@
   --sab:env(safe-area-inset-bottom,0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg) linear-gradient(180deg,#e9eef4 0%,var(--bg) 45%,var(--bg-2) 100%) no-repeat fixed}
+html{background:var(--bg) var(--page) no-repeat fixed}
 html,body{height:100%;overflow:hidden;color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
@@ -43,7 +45,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* ---------- shell ---------- */
 /* #app repeats the page gradient so the elephant's white paper can multiply into it */
-#app{position:fixed;inset:0;background:linear-gradient(180deg,#e9eef4 0%,var(--bg) 45%,var(--bg-2) 100%);display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+#app{position:fixed;inset:0;background:var(--page);display:flex;flex-direction:column;max-width:520px;margin:0 auto}
 header{flex:none;display:flex;align-items:center;justify-content:space-between;margin:0 28px;padding:calc(var(--sat) + 22px) 0 16px;border-bottom:1px solid var(--hair)}
 .mark{font-family:var(--serif);font-style:italic;font-weight:400;font-size:27px;letter-spacing:.01em;line-height:1}
 
@@ -76,19 +78,22 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;m
 .date{color:var(--ink-2)}
 .big{font-family:var(--serif);font-weight:300;font-size:clamp(46px,13vw,62px);line-height:.95;letter-spacing:-.01em}
 .big em{font-style:italic;font-weight:300;color:var(--blue)}
-.orbwrap{position:relative;flex:none;width:min(66vw,270px,36vh);aspect-ratio:1;display:grid;place-items:center}
-.halo{position:absolute;inset:4%;border-radius:50%;border:1px solid var(--hair);animation:halo 6s var(--ease) infinite}
-.halo.two{inset:-3%;border-color:rgba(47,61,80,.08);animation-delay:-3s}
+.orbwrap{position:relative;flex:none;width:min(54vw,214px,30vh);aspect-ratio:1;display:grid;place-items:center}
+.halo{position:absolute;inset:-9%;border-radius:50%;border:1px solid var(--hair);animation:halo 6s var(--ease) infinite}
+.halo.two{inset:-19%;border-color:rgba(47,61,80,.07);animation-delay:-3s}
 @keyframes halo{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.03);opacity:.4}}
-.orb{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;transition:transform .7s var(--ease),filter .6s var(--ease)}
+.orb{position:relative;width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 120% at 35% 25%,#ffffff 0%,#f8f6f3 55%,#ece9e6 100%);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -10px 24px -10px rgba(47,61,80,.12) inset,0 2px 4px rgba(47,61,80,.06),0 22px 44px -18px rgba(47,61,80,.38);
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),filter .6s var(--ease)}
+.orb:hover{box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -10px 24px -10px rgba(47,61,80,.12) inset,0 2px 4px rgba(47,61,80,.06),0 28px 52px -18px rgba(47,61,80,.42)}
 /* the drawing sits straight on the page: white paper multiplied away, trunk fading out softly */
-.orb img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;pointer-events:none;user-select:none;-webkit-user-drag:none;
-  -webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%)}
-.orb:active{transform:scale(.97)}
+.orb img{width:66%;height:66%;object-fit:contain;transform:scale(1.25);mix-blend-mode:multiply;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.orb:active{transform:scale(.96);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -6px 16px -8px rgba(47,61,80,.18) inset,0 1px 2px rgba(47,61,80,.08),0 10px 22px -12px rgba(47,61,80,.35)}
 .orb[aria-disabled="true"]{filter:grayscale(.7) opacity(.55)}
-.ripple{position:absolute;inset:4%;border-radius:50%;border:1px solid var(--ink);pointer-events:none;animation:ripple 1.6s var(--ease) forwards}
+.ripple{position:absolute;inset:-9%;border-radius:50%;border:1px solid var(--ink);pointer-events:none;animation:ripple 1.6s var(--ease) forwards}
 @keyframes ripple{from{transform:scale(1);opacity:.45}to{transform:scale(1.45);opacity:0}}
-.rise{position:absolute;left:53%;top:22%;width:14px;height:14px;margin-left:-7px;fill:var(--pink);pointer-events:none;animation:rise 1.8s var(--ease) forwards}
+.rise{position:absolute;left:50%;top:18%;width:14px;height:14px;margin-left:-7px;fill:var(--pink);pointer-events:none;animation:rise 1.8s var(--ease) forwards}
 @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-80px) scale(1);opacity:0}}
 .bottom{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .status{min-height:16px;color:var(--ink-2)}
@@ -182,7 +187,7 @@ dialog[open] .sheet{opacity:1;transform:none}
       </div>
       <div class="orbwrap" id="pad">
         <span class="halo" aria-hidden="true"></span><span class="halo two" aria-hidden="true"></span>
-        <button class="orb" id="orb" aria-label="Send thinking of you"><img src="anima.jpg" alt=""></button>
+        <button class="orb" id="orb" aria-label="Send thinking of you"><img src="button.jpg" alt=""></button>
       </div>
       <div class="bottom">
         <p class="status caps" id="status" aria-live="polite">Tap to let them know</p>
@@ -299,9 +304,10 @@ orb.onclick=async()=>{
   try{
     let from=null;try{const s=supported?await currentSub():null;from=s?s.endpoint:null}catch(_){}
     const message=$('msg').value.trim();
-    await fn({action:'ping',name,from,message});
+    const res=await(await fn({action:'ping',name,from,message})).json().catch(()=>({}));
     $('msg').value='';
-    ls.set('anima.last',Date.now());cooling();toast('Sent');
+    ls.set('anima.last',Date.now());cooling();
+    toast(res.devices===0?'Sent · but no other phone has notifications on':res.devices&&!res.sent?'Couldn’t reach their phone':'Sent');
   }catch(e){
     status.textContent='Couldn’t send · try again';toast(e.message)
   }
